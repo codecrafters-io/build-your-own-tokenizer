@@ -1,0 +1,43 @@
+hints:
+  - title_markdown: "How do I build the byte-to-character table?"
+    body_markdown: |-
+      Map the printable bytes to themselves first. Then give the remaining bytes, in increasing order, the characters from U+0100 up:
+
+      ```python
+      printable = [*range(33, 127), *range(161, 173), *range(174, 256)]
+      table = {value: chr(value) for value in printable}
+      others = [value for value in range(256) if value not in table]
+      for i, value in enumerate(others):
+          table[value] = chr(256 + i)
+      ```
+
+      `range` leaves out its end, so `range(33, 127)` covers bytes 33 to 126. `table[32]` should be `"Ġ"`.
+
+  - title_markdown: "How do I read `merges.txt`?"
+    body_markdown: |-
+      Skip the version line, then split every other line on its space. The number of merges you've already read is the next merge's rank:
+
+      ```python
+      ranks = {}
+      with open(f"{directory}/merges.txt", encoding="utf-8") as f:
+          next(f)
+          for line in f:
+              line = line.rstrip("\n")
+              if line:
+                  ranks[tuple(line.split(" "))] = len(ranks)
+      ```
+
+      Don't skip every line that starts with `#`. `# #` is a real merge, and leaving it out changes the rank of every merge after it.
+
+  - title_markdown: "Can I reuse my merge loop for characters?"
+    body_markdown: |-
+      Yes. `merge` and the search for the earliest rank only compare tokens, so they work on strings too. The one difference is the new token: with GPT-2's files, it's the two strings joined together, instead of `256 + rank`.
+
+      You can pass that part in as a function:
+
+      ```python
+      merge_by_rank(ids, ranks, lambda pair: 256 + ranks[pair])
+      merge_by_rank(chars, ranks, "".join)
+      ```
+
+      Once no pairs are left to merge, look each string up in `vocab.json` to get its id.

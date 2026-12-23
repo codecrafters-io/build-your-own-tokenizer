@@ -52,7 +52,8 @@ def main():
         left, right = sys.argv[4].split(",")
         print(json.dumps(merge(ids, (int(left), int(right)), 256)))
     elif command == "train":
-        with open(sys.argv[2], encoding="utf-8") as f:
+        # newline="" stops Python from turning "\r\n" into "\n".
+        with open(sys.argv[2], encoding="utf-8", newline="") as f:
             text = f.read()
         # sys.argv[3] is "--num-merges", and sys.argv[4] is the count.
         print(json.dumps(train(text, int(sys.argv[4]))))

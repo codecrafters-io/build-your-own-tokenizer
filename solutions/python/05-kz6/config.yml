@@ -1,0 +1,38 @@
+hints:
+  - title_markdown: "How do I look up a pair's rank?"
+    body_markdown: |-
+      `json.load` gives you each pair as a list, and a list can't be a dictionary key. Turn each pair into a tuple, and use its position as its rank:
+
+      ```python
+      ranks = {tuple(pair): rank for rank, pair in enumerate(merges)}
+      ```
+
+      For `[[97, 97], [256, 97]]`, this gives `{(97, 97): 0, (256, 97): 1}`.
+
+  - title_markdown: "How do I find the pair with the earliest rank?"
+    body_markdown: |-
+      Use [`min`](https://docs.python.org/3/library/functions.html#min) with the rank as the key. Give pairs that aren't in the list an infinite rank, so they lose to every learned pair:
+
+      ```python
+      pair = min(
+          zip(ids, ids[1:]),
+          key=lambda pair: ranks.get(pair, float("inf")),
+          default=None,
+      )
+      ```
+
+      `default=None` covers an empty file and a single id, where there are no pairs to compare.
+
+  - title_markdown: "When does the loop stop?"
+    body_markdown: |-
+      Stop when the pair `min` returns isn't in `ranks`. That means no learned pair is left:
+
+      ```python
+      while True:
+          pair = ...  # the pair with the earliest rank
+          if pair not in ranks:
+              return ids
+          ids = merge(ids, pair, 256 + ranks[pair])
+      ```
+
+      Look for the earliest rank again after every merge, because a merge can create a pair that wasn't there before.

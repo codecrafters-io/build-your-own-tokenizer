@@ -1,0 +1,27 @@
+hints:
+  - title_markdown: "How do I find the bytes behind an id?"
+    body_markdown: |-
+      Build a list where position `n` holds the bytes of id `n`. Start with the 256 single bytes, then add one entry per merge:
+
+      ```python
+      vocab = [bytes([value]) for value in range(256)]
+      for left, right in merges:
+          vocab.append(vocab[left] + vocab[right])
+      ```
+
+      A merge only uses ids that came before it, so `vocab[left]` and `vocab[right]` are always there already.
+
+  - title_markdown: "Why do I get `�` instead of an emoji?"
+    body_markdown: |-
+      The usual cause is decoding each token by itself. An emoji's four bytes can be spread over several tokens, so join the bytes first and decode once:
+
+      ```python
+      data = b"".join(vocab[id] for id in ids)
+      text = data.decode("utf-8", errors="replace")
+      ```
+
+  - title_markdown: "Why does my program crash with `UnicodeDecodeError`?"
+    body_markdown: |-
+      By default, [`bytes.decode`](https://docs.python.org/3/library/stdtypes.html#bytes.decode) raises an error when the bytes aren't valid UTF-8. Pass `errors="replace"` to get `�` for the invalid bytes instead.
+
+      `json.dumps` prints `�` as `"\ufffd"`. That is the same JSON string, so it passes.

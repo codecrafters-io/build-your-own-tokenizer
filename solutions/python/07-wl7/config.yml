@@ -1,0 +1,38 @@
+hints:
+  - title_markdown: "How do I split the text into chunks?"
+    body_markdown: |-
+      Compile the pattern with the `regex` package. [`findall`](https://docs.python.org/3/library/re.html#re.findall) returns the chunks in order:
+
+      ```python
+      import regex
+
+      GPT2_PATTERN = regex.compile(
+          r"'(?:[sdmt]|ll|ve|re)| ?\p{L}++| ?\p{N}++| ?[^\s\p{L}\p{N}]++|\s++$|\s+(?!\S)|\s"
+      )
+      GPT2_PATTERN.findall("Hello world's 123!!")
+      # ['Hello', ' world', "'s", ' 123', '!!']
+      ```
+
+      Keep the `r` before the string, so Python leaves the backslashes alone.
+
+  - title_markdown: "How do I stop merges from crossing a chunk boundary?"
+    body_markdown: |-
+      Run the whole merge loop on one chunk at a time, and add each chunk's ids to the result:
+
+      ```python
+      ids = []
+      for chunk in chunks:
+          ids.extend(encode_chunk(chunk, ranks))
+      ```
+
+      `encode_chunk` is the loop you wrote for `encode`. It only sees the ids of one chunk, so it can't merge across two.
+
+  - title_markdown: "How do I keep `encode` working without the option?"
+    body_markdown: |-
+      Treat the whole text as a single chunk when `--pretokenize gpt2` is missing:
+
+      ```python
+      chunks = GPT2_PATTERN.findall(text) if pretokenize else [text]
+      ```
+
+      The rest of the code is then the same in both cases.
